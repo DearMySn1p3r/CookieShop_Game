@@ -126,7 +126,7 @@ main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:22px 28p
 .pills{display:flex;flex-direction:column;gap:4px}
 .pill{height:26px;padding:0 10px;display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:3px solid #fff;font-size:11px}
 .pill small{color:var(--gold)}
-.pill.cb{background:var(--berry)}.pill.cb.off{background:var(--navy);opacity:.6}
+.pill.cb{background:var(--berry)}.pill.cb.peak{background:var(--gold);color:var(--ink);animation:blink .5s steps(2) 3}.pill.cb.off{background:var(--navy);opacity:.6}
 .ticket{position:absolute;right:26px;top:22px;width:278px;z-index:4;padding:12px 10px 8px;background:#FFFDF6;border:4px solid var(--ink);box-shadow:6px 6px 0 #0003;font-size:12px}
 .ticket::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-12px;height:8px;background:linear-gradient(135deg,#FFFDF6 50%,transparent 50%) 0 0/8px 8px,linear-gradient(225deg,#FFFDF6 50%,transparent 50%) 0 0/8px 8px}
 .ticket h3{margin:0 0 6px;padding:0 4px 6px;display:flex;justify-content:space-between;font-family:var(--pxb);font-size:12px;border-bottom:3px dotted var(--dough)}
@@ -510,6 +510,7 @@ button.tchip.on{background:var(--ta);color:#fff}
 <nav class="tmenu win" aria-label="메인 메뉴">
 <div class="hd"><span>MENU</span><span id="mCoin">코인 0</span></div>
 <button class="mi main" id="bStart"><span class="h" aria-hidden="true">▶</span><span>영업 시작</span><span class="m" id="mDay">DAY 01</span></button>
+<button class="mi" id="bEnd"><span class="h" aria-hidden="true">▶</span><span>엔드리스 모드</span><span class="m" id="mEnd">HARD</span></button>
 <button class="mi" id="bBook"><span class="h" aria-hidden="true">▶</span><span>직원 도감</span><span class="m" id="mBook">0 / 7</span></button>
 <button class="mi" id="bGacha"><span class="h" aria-hidden="true">▶</span><span>가챠</span><span class="m" id="freeTag">FREE</span></button>
 <button class="mi" id="bMini"><span class="h" aria-hidden="true">▶</span><span>쿠키 받기</span><span class="m" id="mMini"></span></button>
@@ -564,6 +565,7 @@ button.tchip.on{background:var(--ta);color:#fff}
 <div><b>3</b><span>버튼이나 <span class="kbd">SPACE</span>를 꾹! 오븐에서 노란 구간까지 구워요. 너무 오래 구우면 타요.</span></div>
 <div><b>4</b><span>쿠키 위를 드래그해서 아이싱을 주문만큼 짜고 SERVE!</span></div>
 <div><b>⏱</b><span>하루 손님 5명, 영업 시간 180초. 빨리 낼수록 보너스, 연속 고득점이면 콤보!</span></div>
+<div><b>∞</b><span>엔드리스 모드: 총 150초 동안 손님이 끝없이 와요. 연속으로 잘 내면 PEAK TIME(코인 ×1.5 → ×2 → ×3), Oops면 시간 -5초!</span></div>
 <div><b>♥</b><span>손님마다 메이드·집사 직원이 랜덤으로 카운터에 서요. 처음 만난 직원은 도감이 열리고, 함께 좋은 쿠키를 낼수록 호감도가 올라요.</span></div>
 </div>
 <button class="pbtn" id="howOk">알겠어요!</button>
@@ -869,9 +871,10 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('on');v
 /* ---------- title ---------- */
 function lineup(){const e=$('#lineup');if(e)e.innerHTML=Object.keys(CH).map(id=>`<img class="bob ${SV.owned[id]?'':'lk'}" src="${CH[id].img}" alt="${SV.owned[id]?CH[id].name:''}">`).join('')}
 function title(){endRun();show('title');stats();fixDeco();fixBgm();applySkins();grantMax();achBadge();lineup();
-  $('#mMini').textContent=`${mgLeft()} / ${MG_MAX}`;
+  $('#mMini').textContent=`${mgLeft()} / ${MG_MAX}`;$('#mEnd').textContent=SV.eb&&SV.eb.n?`BEST ${SV.eb.n}개`:'HARD';
   {const nb=Object.values(SV.items||{}).reduce((a,b)=>a+b,0)+Object.values(SV.gi||{}).reduce((a,b)=>a+b,0);$('#mBag').textContent=nb?nb+'개':'';$('#mDeco').textContent=`${Object.keys(SV.decor||{}).length} / ${Object.keys(DECOR).length}`}
   $('#freeTag').textContent=SV.free?'FREE':'';$('#mDay').textContent='DAY '+pad(SV.day);$('#mBook').textContent=`${owned().length} / ${Object.keys(CH).length}`;$('#mCoin').textContent='코인 '+SV.coins.toLocaleString();$('#bStart').focus({preventScroll:true})}
+$('#bEnd').onclick=()=>{beep(880,.08);if(!SV.howSeen){SV.howSeen=true;save();$('#ovHow').classList.add('on');$('#howOk').onclick=()=>{$('#ovHow').classList.remove('on');startEndless()};return}startEndless()};
 $('#bStart').onclick=()=>{beep(880,.08);if(!SV.howSeen){SV.howSeen=true;save();$('#ovHow').classList.add('on');$('#howOk').onclick=()=>{$('#ovHow').classList.remove('on');preDay()};return}preDay()};
 $('#bBook').onclick=()=>book();$('#bGacha').onclick=()=>gacha();
 $('#bHow').onclick=()=>{$('#ovHow').classList.add('on');$('#howOk').onclick=()=>$('#ovHow').classList.remove('on')};
@@ -885,7 +888,11 @@ $('#bkOk').onclick=()=>$('#ovBack').classList.remove('on');
 let S=null,tmr=0,paused=false;
 function endRun(){S=null;stopHold();clearInterval(tmr);tmr=0;paused=false;['ovRes','ovDay','ovPause'].forEach(i=>$('#'+i).classList.remove('on'))}
 function closeAll(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
-function startDay(u){u=u||{};endRun();const T=DAYT;S={n:0,score:0,earn:0,scores:[],combo:0,best:0,T,TMAX:T,ended:false,buff:{...u}};applyDeco();nextGuest();const nm=Object.keys(u).map(k=>GI[k].n);if(nm.length)setTimeout(()=>toast(`${nm.join(' · ')} 사용 중!`),400)}
+/* 엔드리스(하드) 모드: 총 ENDT초 안에 손님이 끝없이 와요 · Oops면 시간 -5초 · 연속 콤보면 피크 타임으로 코인 배수 */
+const ENDT=150,PEN=5;
+const peakMul=c=>c>=10?3:c>=6?2:c>=3?1.5:1;
+const isEnd=()=>S&&S.mode==='endless';
+function startDay(u,mode){u=u||{};endRun();const T=mode==='endless'?ENDT:DAYT;S={mode:mode||'day',n:0,score:0,earn:0,scores:[],combo:0,best:0,peak:1,T,TMAX:T,ended:false,buff:{...u}};applyDeco();nextGuest();const nm=Object.keys(u).map(k=>GI[k].n);if(nm.length)setTimeout(()=>toast(`${nm.join(' · ')} 사용 중!`),400)}
 function staffSay(t){const e=$('#sbub');if(!e||!S)return;e.innerHTML=`<b>${S.c.name}${S.first?' <span class="tag">NEW</span>':''}</b>${t}`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 function nextGuest(){
   const pool=Object.keys(CH),p2=pool.filter(k=>k!==S.last),id=pick(p2.length?p2:pool);S.last=id;
@@ -900,14 +907,14 @@ function nextGuest(){
   clearInterval(tmr);tmr=setInterval(tick,100);
 }
 function tick(){
-  if(!S||S.done||paused||S.ended)return;
+  if(!S||(S.done&&!isEnd())||paused||S.ended)return;
   S.T=Math.max(0,S.T-.1);S.spent+=.1;timerUI();
-  if(!S.hurried&&S.spent>=25){S.hurried=true;bubble(S.g.hurry);staffSay(S.c.hurry);const g=$('#guest img');g.classList.remove('bob');void g.offsetWidth;g.classList.add('shake')}
+  if(!S.done&&!S.hurried&&S.spent>=25){S.hurried=true;bubble(S.g.hurry);staffSay(S.c.hurry);const g=$('#guest img');g.classList.remove('bob');void g.offsetWidth;g.classList.add('shake')}
   if(S.T<=10&&Math.round(S.T*10)%10===0)beep(1500,.03,'square',.02);
   if(S.T<=0)timeUp();
 }
 function timerUI(){const C=2*Math.PI*22,p=S.T/S.TMAX;$('#tring').setAttribute('stroke-dasharray',`${(C*p).toFixed(1)} ${C.toFixed(1)}`);$('#tnum').textContent=Math.ceil(S.T);$('#clock').classList.toggle('warn',S.T<=10)}
-function combo(){const e=$('#combo');e.classList.toggle('off',S.combo<2);e.textContent=`COMBO ×${S.combo}`}
+function combo(){const e=$('#combo'),pk=isEnd()?peakMul(S.combo):1;e.classList.toggle('off',S.combo<2);e.classList.toggle('peak',pk>1);e.textContent=pk>1?`PEAK TIME ×${pk} · ${S.combo}콤보`:`COMBO ×${S.combo}`}
 function bubble(t){const g=S.g;$('#bub').innerHTML=`<div class="nm"><b>${g.name}</b></div>${g.img?`<img class="gimg" src="${g.img}" alt="">`:''}${t}`}
 const icLv=()=>S.icing.size===0?'none':S.icing.size<15?'little':'lots';
 function ticket(){
@@ -920,7 +927,7 @@ function ticket(){
    ['아이싱',MD[o.icing],`${S.icing.size}칸`,ml===o.icing],
    ['보너스',o.ruleName,o.rule===RULES.bake75[1]?`굽기 ${Math.round(b)}%`:`토핑 ${S.tops.length}개`,o.rule(S)],
    ['주의','고추는 넣지 않기',cnt[BAD]?'들어감!':'OK',!cnt[BAD]]];
-  $('#ticket').innerHTML=`<h3><span>ORDER · ${S.g.name}</span><span class="cnt">${S.n+1}/${GUESTS}</span></h3><div class="req">${rows.map(([k,w,now,ok])=>`<div class="${ok?'ok':''}"><b>${ok?'✓':'·'} ${k}</b><span>${w}</span><em>${now}</em></div>`).join('')}</div>`;
+  $('#ticket').innerHTML=`<h3><span>ORDER · ${S.g.name}</span><span class="cnt">${isEnd()?'ENDLESS #'+(S.n+1):(S.n+1)+'/'+GUESTS}</span></h3><div class="req">${rows.map(([k,w,now,ok])=>`<div class="${ok?'ok':''}"><b>${ok?'✓':'·'} ${k}</b><span>${w}</span><em>${now}</em></div>`).join('')}</div>`;
 }
 function paint(){$('#stage').innerHTML=drawCookie({bake:S.bake,flavor:S.flavor,tops:S.tops,icing:S.icing,plate:'cream',oven:S.step===2,heat:holding,sparks})}
 const STN=[['dough','반죽'],['chip','토핑'],['oven','굽기'],['icing','아이싱']];
@@ -1006,7 +1013,9 @@ function serve(){
   const speed=star>=1?Math.max(0,Math.round(30-S.spent*.8)):0;
   if(star>=2)S.combo++;else S.combo=0;S.best=Math.max(S.best,S.combo);
   const cb=S.combo>=2?Math.min(25,(S.combo-1)*5):0;
-  const tot=base+speed+cb,coins=Math.round(tot/2)*(S.buff&&S.buff.coin2?2:1),gain=[0,1,2,3][star]*(S.buff&&S.buff.hour?2:1);
+  const pk=isEnd()?peakMul(S.combo):1;if(pk>S.peak){S.peak=pk;setTimeout(()=>toast(`🔥 PEAK TIME! 코인 ×${pk}`),300)}
+  if(isEnd()&&star===0){S.T=Math.max(0,S.T-PEN);setTimeout(()=>toast(`Oops! 시간 -${PEN}초`),300)}
+  const tot=base+speed+cb,coins=Math.round(Math.round(tot/2)*(S.buff&&S.buff.coin2?2:1)*pk),gain=[0,1,2,3][star]*(S.buff&&S.buff.hour?2:1);
   const tip=star>=2&&R()<(S.buff&&S.buff.ribbon?.45:.14)+(star===3?.06:0)?pick([10,15,20,30]):0;
   const first=!SV.met[S.id];SV.met[S.id]=true;const lvUp=settle(S.id,gain);
   SV.coins+=coins+tip;SV.served[S.id]=(SV.served[S.id]||0)+1;{const t=AST();t.earn+=coins+tip;t.tips=(t.tips||0)+(tip?1:0);if(star===3)t.perfect++;t.combo=Math.max(t.combo,S.combo)}save();
@@ -1027,11 +1036,11 @@ function serve(){
   <p class="bub"><b>${c.name}</b>${line}</p>
   <div class="rcp"><div class="nm">${hsv(12,ta)} ${name}</div>
   ${row('반죽 · '+FL[o.fl].n,b+'/30',b===30)}${row('토핑 · '+o.tp.map(t=>TP[t]).join(', ')+' ('+o.ruleName+')',ct+'/30',ct===30)}${row('굽기 · '+Math.round(bk)+'%',a+'/30',a===30)}${row('아이싱 · '+MLN[o.icing],d+'/10',d===10)}
-  ${bad?row('고추 감점','-40',false,true):''}${row('스피드 · '+S.spent.toFixed(1)+'초',`+${speed}`,speed>=15)}${cb?row('콤보 ×'+S.combo,'+'+cb,true):''}${tip?`<div class="rw ok tip"><i>♥</i><span>${c.name}의 팁</span><em>${coinSvg}+${tip}</em></div>`:''}
+  ${bad?row('고추 감점','-40',false,true):''}${row('스피드 · '+S.spent.toFixed(1)+'초',`+${speed}`,speed>=15)}${cb?row('콤보 ×'+S.combo,'+'+cb,true):''}${pk>1?row('🔥 PEAK TIME','코인 ×'+pk,true):''}${isEnd()&&star===0?row('엔드리스 실수','-'+PEN+'초',false,true):''}${tip?`<div class="rw ok tip"><i>♥</i><span>${c.name}의 팁</span><em>${coinSvg}+${tip}</em></div>`:''}
   <div class="tot"><span class="sc">SCORE<b>${tot}</b></span><span class="cn">${coinSvg}+${coins}</span></div></div>
   <div class="af">${hsv(16,ta,'#2B1B24')}<span>${c.name} 호감도</span><span class="bar"><i style="width:${SV.aff[S.id]}%;background:${ta}"></i></span><b>+${gain}</b></div>
   ${lvUp?`<p class="up">♥ LEVEL UP! ${c.name} : ${c.lvup}</p>`:''}
-  <button class="nx" id="rNext">${S.n>=GUESTS-1?'CLOSE SHOP':'NEXT GUEST'} ▶</button>`;
+  <button class="nx" id="rNext">${!isEnd()&&S.n>=GUESTS-1?'CLOSE SHOP':'NEXT GUEST'} ▶</button>`;
   setTimeout(()=>{if(!S||S.ended)return;$('#ovRes').classList.add('on');$('#rNext').focus();if(tip){toast(`${jo(S.g.name,'이','가')} 팁 ${tip}코인을 두고 갔어요!`);try{jingle()}catch(e){}}},700);
   $('#rNext').onclick=next;
 }
@@ -1039,10 +1048,26 @@ function serve(){
 function timeUp(){
   if(S.ended)return;S.ended=true;stopHold();clearInterval(tmr);tmr=0;
   if(!S.done){S.done=true;bubble(S.g.gone);staffSay(S.c.slump);if(!SV.met[S.id]){SV.met[S.id]=true;save()}}
-  $('#ovRes').classList.remove('on');beep(300,.2,'triangle');setTimeout(()=>beep(200,.3,'triangle'),200);toast('TIME UP! 오늘 영업 끝!');
-  setTimeout(()=>{if(S)dayEnd()},1400);
+  $('#ovRes').classList.remove('on');beep(300,.2,'triangle');setTimeout(()=>beep(200,.3,'triangle'),200);toast(isEnd()?'TIME UP! 엔드리스 끝!':'TIME UP! 오늘 영업 끝!');
+  setTimeout(()=>{if(S)(isEnd()?endlessEnd():dayEnd())},1400);
 }
-function next(){S.n++;if(S.n>=GUESTS||S.T<=0||S.ended)dayEnd();else nextGuest()}
+function next(){S.n++;if(isEnd()){if(S.T<=0||S.ended)endlessEnd();else nextGuest();return}if(S.n>=GUESTS||S.T<=0||S.ended)dayEnd();else nextGuest()}
+function endlessEnd(){
+  clearInterval(tmr);tmr=0;$('#ovRes').classList.remove('on');
+  const n=S.scores.length,good=S.scores.filter(x=>x>=70).length,bonus=n*5,sc=S.c;SV.coins+=bonus;
+  SV.eb=SV.eb||{n:0,score:0};const rec=n>SV.eb.n||(n===SV.eb.n&&S.score>SV.eb.score);if(rec)SV.eb={n,score:S.score};
+  {const t=AST();t.earn+=bonus;t.endPlays=(t.endPlays||0)+1;t.endBest=Math.max(t.endBest||0,n)}
+  const sl=n>=10?sc.good:n>=5?sc.lvup:sc.slump;
+  $('#dayCard').innerHTML=`<h2>ENDLESS CLEAR</h2><div class="grade">${n}<span style="font-size:24px;margin-left:6px">개</span></div>
+  <div class="score"><div><span>쳐낸 주문</span><span>${n}개 (Great 이상 ${good}개)</span></div><div><span>최고 콤보</span><span>×${S.best}</span></div><div><span>최고 피크 타임</span><span>${S.peak>1?'코인 ×'+S.peak:'없음'}</span></div>
+  <div><span>번 코인 + 주문 보너스</span><span>+${S.earn} +${bonus}</span></div><div class="tot"><span>SCORE ${S.score}</span><span>${rec?'NEW RECORD!':'BEST '+SV.eb.n+'개'}</span></div></div>
+  <div class="dstaff"><img src="${sc.img}" alt=""><span><b>${sc.name}</b>${sl}</span></div>
+  <div class="row"><button class="pbtn w" id="dHome">메인</button><button class="pbtn grow" id="dNext">한 번 더 도전 ▶</button></div>`;
+  save();S=null;stats();$('#ovDay').classList.add('on');fanfare();
+  $('#dNext').onclick=()=>{$('#ovDay').classList.remove('on');startEndless()};
+  $('#dHome').onclick=()=>{$('#ovDay').classList.remove('on');title()};
+}
+function startEndless(){startDay({},'endless');setTimeout(()=>toast(`ENDLESS! 총 ${ENDT}초 · 최대한 많이 쳐내요`),350)}
 function dayEnd(){
   clearInterval(tmr);tmr=0;$('#ovRes').classList.remove('on');
   const cnt=S.scores.length,avg=cnt?Math.round(S.scores.reduce((a,b)=>a+b,0)/cnt):0;
@@ -1309,6 +1334,9 @@ const ACH=[
  ['d7','play','일주일 영업','DAY 7까지 영업하기',()=>nDays(),7,80,'hour'],
  ['d30','play','한 달 영업','DAY 30까지 영업하기',()=>nDays(),30,250,'trophy'],
  ['e2k','play','오븐 부자','영업으로 코인 2,000 벌기',()=>AST().earn,2000,150,'coin2'],
+ ['en1','play','끝없는 영업','엔드리스 모드 1번 도전하기',()=>AST().endPlays||0,1,30,'hour'],
+ ['en8','play','쉴 틈 없는 가게','엔드리스 한 판에 쿠키 8개 쳐내기',()=>AST().endBest||0,8,120,'trophy'],
+ ['en15','play','전설의 피크 타임','엔드리스 한 판에 쿠키 15개 쳐내기',()=>AST().endBest||0,15,300,'trophy'],
  ['mg1','play','쿠키 받기 첫 도전','미니게임 쿠키 받기 1번 하기',()=>AST().cleans||0,1,20,'cookie'],
  ['mg400','play','쟁반의 달인','쿠키 받기 한 번에 코인 400 모으기',()=>AST().cleanBest||0,400,80,'trophy'],
  ['o2','col','첫 동료','직원 2명 만나기',()=>nOwn(),2,60,'heart'],
