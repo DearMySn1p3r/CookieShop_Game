@@ -824,7 +824,7 @@ const OUTFITS={santa:{n:'산타걸',img:SKIN,lines:SKINL},wing:{n:'천사·악�
 const ofName=(k,id)=>{const O=OUTFITS[k];return O?(O.names&&O.names[id]||O.n):''};
 const ofCount=k=>Object.keys(OUTFITS[k].img).filter(id=>CH[id]&&hasOf(id,k)).length;
 const ofAll=k=>Object.keys(OUTFITS[k].img).filter(id=>CH[id]).length;
-const DUPE=1500;
+const DUPE=500;
 function fixSkin(){SV.skin=SV.skin||{};SV.wear=SV.wear||{}}
 const hasOf=(id,o)=>!!(SV.skin&&SV.skin[id]&&SV.skin[id][o]);
 function applySkins(){fixSkin();for(const id in CH){const c=CH[id],k=SV.wear[id],o=OUTFITS[k],on=o&&hasOf(id,k)&&o.img[id],L=on&&o.lines&&o.lines[id];
@@ -1302,8 +1302,8 @@ const ACH=[
  ['s200','play','쿠키 명인','쿠키 200개 대접하기',()=>nServe(),200,200,'coin2'],
  ['p1','play','첫 Perfect!','Perfect 평가 받기',()=>AST().perfect,1,30,'star'],
  ['p30','play','완벽주의 사장님','Perfect 30번 받기',()=>AST().perfect,30,120,'star'],
- ['c5','play','콤보 시작','한 번에 콤보 ×5 이어 가기',()=>AST().combo,5,50,'ribbon'],
- ['c10','play','콤보 마스터','한 번에 콤보 ×10 이어 가기',()=>AST().combo,10,120,'ribbon'],
+ ['c5','play','콤보 시작','한 번에 콤보 ×3 이어 가기',()=>AST().combo,3,50,'ribbon'],
+ ['c10','play','콤보 마스터','하루 손님 5명 모두 콤보로 이어 가기 (콤보 ×5)',()=>AST().combo,5,120,'ribbon'],
  ['rS','play','오늘은 S랭크','하루 영업을 S랭크로 마치기',()=>AST().rankS,1,100,'trophy'],
  ['d7','play','일주일 영업','DAY 7까지 영업하기',()=>nDays(),7,80,'hour'],
  ['d30','play','한 달 영업','DAY 30까지 영업하기',()=>nDays(),30,250,'trophy'],
